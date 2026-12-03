@@ -1,3 +1,7 @@
+# Complex factoring and fresh quiz rounds — December 3, 2026
+
+Branch `feature/complex-factoring-rounds`, based on `11f480e`. Register new factoring skills in the teacher quiz catalog and draw a fresh example for each new template round, including repeated visits to a slot. Verify grading, reconnect, earlier quizzes and non-repetition. Current state is scoped for implementation.
+
 # Pascal skills in the Math templates catalog — November 24, 2026
 
 - [PR #100](https://github.com/Orsnoire/FightSchool/pull/100) merged and deployed at `270a4740d84185d3e107652b9ecc3f46801c63cf`. Open Math templates in Questions to search for any of the three Pascal skills, preview examples, select skills and change timers. Desktop and phone verified that reopening a saved fight restores its skills and round target.
