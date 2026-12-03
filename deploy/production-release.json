@@ -1,5 +1,5 @@
 {
-  "mode": "preflight",
+  "mode": "pause",
   "sourceSha": "573b48a3903d861c8cd6004c39489f1af5e8d0c6",
   "expectedPreviousSha": "270a4740d84185d3e107652b9ecc3f46801c63cf",
   "pauseId": "production-complex-factoring-20261203",
