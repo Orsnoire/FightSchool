@@ -118,6 +118,16 @@ try {
       const catalog = page.getByTestId('math-authoring-workspace');
       const search = catalog.getByLabel('Search skills or saved titles');
       const rule = catalog.getByLabel('Rule filter');
+      await search.fill('complex factors');
+      const factoring = catalog.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Factor a sum of squares', exact: true }) });
+      await factoring.getByText('Example and answer').click();
+      const factorPrompt = factoring.getByTestId('rich-content').first();
+      const firstFactor = await factorPrompt.innerText();
+      await factoring.getByRole('button', { name: 'Another example' }).click();
+      assert.notEqual(await factorPrompt.innerText(), firstFactor);
+      await factoring.getByRole('checkbox').check();
+      await factoring.getByLabel('Factor a sum of squares timer').selectOption('60');
+      await factoring.getByRole('checkbox').uncheck();
       const skills = ['Pascal’s triangle entries', 'Term coefficient in (x + y)ⁿ', 'Term coefficient in (ax + by)ⁿ'];
       await search.fill("Pascal's triangle");
       for (const skill of skills) {

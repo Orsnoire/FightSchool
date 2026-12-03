@@ -1,3 +1,4 @@
+import { currentQuestion } from "./current-question";
 import { combatCommandSchema, type CombatCommand } from '../../shared/contracts/combat';
 import { CombatRuleError } from '../../shared/combat/errors';
 import type { CombatSnapshot } from '../../shared/combat/model';
@@ -25,9 +26,9 @@ export function applyStudentCommand(state: CombatSnapshot, fight: FightRecord, a
   if (command.type === 'answer') {
     if (state.questionStartTime && now < state.questionStartTime)
       throw new CombatRuleError('Question is opening');
-    if (typeof command.answer !== 'string' || command.answer.length > 5000 || command.questionId !== fight.questions[state.currentQuestionIndex].id)
+    if (typeof command.answer !== 'string' || command.answer.length > 5000 || command.questionId !== currentQuestion(state, fight).id)
       throw new CombatRuleError('Invalid or stale answer');
-    return applyAnswer(state, actorId, command.answer, fight.questions[state.currentQuestionIndex]);
+    return applyAnswer(state, actorId, command.answer, currentQuestion(state, fight));
   }
   if (command.type === 'action') {
     if (typeof command.ability !== 'string' || typeof command.targetId !== 'string')

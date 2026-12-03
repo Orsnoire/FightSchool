@@ -3,7 +3,7 @@ import { Form } from "@/components/ui/form";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EnemiesPanel } from "@/features/fight-authoring/EnemiesPanel";
 import { QuizRoundPlanner } from "@/features/fight-authoring/QuizRoundPlanner";
-import { planQuiz, selectedTemplates, type SelectedTemplate } from "@shared/math/templates/pascal";
+import { planQuiz, selectedTemplates, type SelectedTemplate } from "@shared/math/templates/quiz";
 import { FightSettings } from "@/features/fight-authoring/FightSettings";
 import { LootPanel } from "@/features/fight-authoring/LootPanel";
 import { QuestionsPanel } from "@/features/fight-authoring/QuestionsPanel";

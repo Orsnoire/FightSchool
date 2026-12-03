@@ -35,6 +35,7 @@ export async function saveRoom(room: StoredRoom, effects: SaveEffects, flushRepo
       room.reportingSignature = reportKey;
       room.reportingPending = false;
       room.snapshot.pendingAttempts = [];
+      delete room.snapshot.pendingQuizQuestions;
     } catch { room.reportingPending = true; }
     await effects.checkpoint(room);
     if (room.reportingPending) await effects.syncAlarm(room);

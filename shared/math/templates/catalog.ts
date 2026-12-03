@@ -1,11 +1,17 @@
 import { EXPONENT_CATALOG } from "./exponents";
 import { PASCAL_TEMPLATES } from "./pascal";
 
+import { FACTORING_TEMPLATES } from "./factoring";
+
 export const MATH_CATALOG = [
   ...EXPONENT_CATALOG.map(item => ({ ...item, family: "exponent" as const })),
   ...PASCAL_TEMPLATES.map(item => ({
     family: "pascal" as const, rule: item.id, name: item.title, timeLimit: item.timeLimit,
     description: item.description, keywords: "Pascal’s triangle binomial coefficients " + item.keywords,
+  })),
+  ...FACTORING_TEMPLATES.map(item => ({
+    family: "factoring" as const, rule: item.id, name: item.title, timeLimit: item.timeLimit,
+    description: item.description, keywords: "factoring complex factors " + item.keywords,
   })),
 ];
 export type MathCatalogEntry = typeof MATH_CATALOG[number];

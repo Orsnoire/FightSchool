@@ -1,4 +1,4 @@
-import { drawQuizQuestions } from "../../shared/math/templates/pascal";
+import { drawQuizRound } from "../../shared/math/templates/quiz";
 import { instanceLoot } from "../../shared/combat/instance-loot";
 import { deterministicShuffle } from "./random";
 import { initialCombatState } from "./encounter-setup";
@@ -23,11 +23,14 @@ export interface StoredRoom {
 }
 
 export function createCombatRoom(source: FightRecord, sessionId: string): StoredRoom {
-  const generated = source.questions.some(q => q.quizTemplate)
-    ? drawQuizQuestions(source.questions, crypto.randomUUID()) : source.questions;
   const fight = { ...source,
-    questions: source.randomizeQuestions ? deterministicShuffle(generated, sessionId) : generated,
+    questions: source.randomizeQuestions ? deterministicShuffle(source.questions, sessionId) : source.questions,
     lootTable: source.campaignContext ? source.lootTable : instanceLoot(source.lootTable, sessionId),
   };
-  return { fight, snapshot: initialCombatState(sessionId, fight), receipts: [] };
+  const snapshot = initialCombatState(sessionId, fight);
+  if (fight.questions.some(q => q.quizTemplate)) {
+    snapshot.quizDraw = { salt: crypto.randomUUID(), families: {} };
+    drawQuizRound(snapshot.quizDraw, fight.questions[snapshot.currentQuestionIndex]);
+  }
+  return { fight, snapshot, receipts: [] };
 }
