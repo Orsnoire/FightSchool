@@ -1,3 +1,4 @@
+import { isQuizTemplateId } from "@shared/math/templates/quiz";
 import { type Question } from "@shared/schema";
 
 
@@ -53,6 +54,8 @@ export function questionsFromCsvRows(rows: Record<string, string | undefined>[],
       newQuestion.options = options;
     }
 
+    const template = getField("quiz template")?.trim();
+    if (template && isQuizTemplateId(template)) newQuestion.quizTemplate = template;
     parsedQuestions.push(newQuestion);
   }
 

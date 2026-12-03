@@ -4,7 +4,7 @@ import { enemySwarmSchema } from "../combat/swarm";
 import { enemyAISchema, ENEMY_TYPES, validEnemyAI } from "../combat/enemy-ai";
 import { equipmentIdSchema } from "../equipment-id";
 
-import { QUIZ_TEMPLATE_IDS } from "../math/templates/pascal";
+import { QUIZ_TEMPLATE_IDS } from "../math/templates/quiz";
 
 export const questionSchema = z.object({
   quizTemplate: z.enum(QUIZ_TEMPLATE_IDS).optional(),

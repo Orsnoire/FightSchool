@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RichContentRenderer } from "@/components/RichContentRenderer";
 import { Button } from "@/components/ui/button";
-import { pascalVariants, type SelectedTemplate } from "@shared/math/templates/pascal";
+import { quizVariants, type SelectedTemplate } from "@shared/math/templates/quiz";
 import type { MathCatalogEntry } from "@shared/math/templates/catalog";
 
 export interface QuizSelectionProps {
@@ -10,11 +10,11 @@ export interface QuizSelectionProps {
   fixedCount: number;
 }
 
-export function PascalTemplateCard({ item, selected, onChange, fixedCount }: QuizSelectionProps & {
-  item: Extract<MathCatalogEntry, { family: "pascal" }>;
+export function QuizTemplateCard({ item, selected, onChange, fixedCount }: QuizSelectionProps & {
+  item: Extract<MathCatalogEntry, { family: "pascal" | "factoring" }>;
 }) {
   const [sample, setSample] = useState(7);
-  const variants = pascalVariants(item.rule);
+  const variants = quizVariants(item.rule);
   const example = variants[sample % variants.length];
   const active = selected.find(template => template.id === item.rule);
   return <article className="space-y-2 rounded-md border p-3">
@@ -23,7 +23,8 @@ export function PascalTemplateCard({ item, selected, onChange, fixedCount }: Qui
     <details className="text-sm">
       <summary className="cursor-pointer">Example and answer</summary>
       <RichContentRenderer html={example.question} className="mt-2" />
-      <p>Answer: {example.correctAnswer}</p>
+      {example.type === "short_answer" ? <p>Answer: {example.correctAnswer}</p>
+        : <div>Answer <RichContentRenderer html={example.correctAnswer} /></div>}
       <Button type="button" size="sm" variant="outline" onClick={() => setSample(i => i + 1)}>Another example</Button>
     </details>
     <label className="flex items-center gap-2 text-sm font-medium">

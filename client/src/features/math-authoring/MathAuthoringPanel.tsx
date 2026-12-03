@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { QuestionPreview } from "@/components/QuestionPreview";
 import { EXPONENT_CATALOG } from "@shared/math/templates/exponents";
 import { findMathSkills, MATH_CATALOG, type MathCatalogRule } from "@shared/math/templates/catalog";
-import { PascalTemplateCard, type QuizSelectionProps } from "./PascalTemplateCard";
+import { QuizTemplateCard, type QuizSelectionProps } from "./QuizTemplateCard";
 import type { MathPreset } from "@shared/contracts/math-templates";
 import type { MathGradeResult } from "@shared/contracts/math-answers";
 import type { useMathAuthoring } from "./useMathAuthoring";
@@ -23,19 +23,19 @@ export default function MathAuthoringPanel({ editor: e, ...quiz }: QuizSelection
     e.update({ ...e.draft, [variable]: { ...e.draft[variable], [bound]: value === "" ? NaN : Number(value) } });
   return <section aria-label="Math templates" className="space-y-4 rounded-lg border bg-card p-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div><h2 className="text-lg font-semibold">Math templates</h2><p className="text-sm text-muted-foreground">Pascal’s triangle, binomial coefficients and exponent rules</p></div>
+      <div><h2 className="text-lg font-semibold">Math templates</h2><p className="text-sm text-muted-foreground">Factoring, Pascal’s triangle, binomial coefficients and exponent rules</p></div>
       <Button type="button" variant="outline" aria-expanded={e.open} onClick={() => e.setOpen(!e.open)} data-testid="button-math-templates">{e.open ? "Hide templates" : "Open templates"}</Button>
     </div>
     {quiz.selected.length > 0 && <p className="text-sm" role="status">{quiz.selected.length} {quiz.selected.length === 1 ? "skill" : "skills"} selected for this fight</p>}
     {e.open && <div className="space-y-5" data-testid="math-authoring-workspace">
-      <p className="text-sm">Select Pascal skills for this fight and set the target rounds on the Enemies tab. Choose an exponent rule to build a reusable practice preset.</p>
+      <p className="text-sm">Select quiz skills for this fight and set the target rounds on the Enemies tab. Choose an exponent rule to build a reusable practice preset.</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="space-y-1 text-sm">Search skills or saved titles<Input maxLength={120} value={e.search} onChange={event => e.setSearch(event.target.value)} placeholder="Try Pascal or product of powers" /></label>
         <label className="space-y-1 text-sm">Rule filter<select aria-label="Rule filter" form="" className={selectClass} value={e.ruleFilter} onChange={event => e.setRuleFilter(event.target.value as "" | MathCatalogRule)}><option value="">All rules</option>{MATH_CATALOG.map(item => <option key={item.rule} value={item.rule}>{item.name}</option>)}</select></label>
         <label className="space-y-1 text-sm">Saved status<select aria-label="Saved status" form="" className={selectClass} value={e.stateFilter} onChange={event => e.setStateFilter(event.target.value as "" | "draft" | "approved")}><option value="">All statuses</option><option value="draft">Draft</option><option value="approved">Approved</option></select></label>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">{catalog.map(item => item.family === "pascal"
-        ? <PascalTemplateCard key={item.rule} item={item} {...quiz} />
+      <div className="grid gap-3 md:grid-cols-3">{catalog.map(item => item.family !== "exponent"
+        ? <QuizTemplateCard key={item.rule} item={item} {...quiz} />
         : <div key={item.rule} className="space-y-2 rounded-md border p-3">
         <h3 className="font-medium">{item.name}</h3><p className="text-sm text-muted-foreground">{item.description}</p>
         <Button type="button" variant="outline" disabled={e.busy} onClick={() => e.selectRule(item.rule)}>Use {item.skill.toLowerCase()}</Button>

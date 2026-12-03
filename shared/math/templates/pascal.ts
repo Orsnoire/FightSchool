@@ -1,8 +1,7 @@
 import type { Question } from "../../schema";
-import { deterministicShuffle } from "../../shuffle";
 
-export const QUIZ_TEMPLATE_IDS = ["pascal-row-v1", "binomial-coefficient-v1", "scaled-binomial-v1"] as const;
-export type QuizTemplateId = typeof QUIZ_TEMPLATE_IDS[number];
+export const PASCAL_IDS = ["pascal-row-v1", "binomial-coefficient-v1", "scaled-binomial-v1"] as const;
+export type PascalId = typeof PASCAL_IDS[number];
 
 export const PASCAL_TEMPLATES = [
   { id: "pascal-row-v1", title: "Pascal’s triangle entries", timeLimit: 30,
@@ -20,7 +19,7 @@ const power = (variable: string, n: number) => n === 0 ? "" : n === 1 ? variable
 const factor = (coefficient: number, variable: string) =>
   (Math.abs(coefficient) === 1 ? "" : String(Math.abs(coefficient))) + variable;
 
-function buildPool(id: QuizTemplateId): Variant[] {
+function buildPool(id: PascalId): Variant[] {
   const variants: Variant[] = [];
   let row = [1];
   function add(prompt: string, answer: number) {
@@ -49,49 +48,8 @@ function buildPool(id: QuizTemplateId): Variant[] {
   return variants;
 }
 
-const pools = new Map<QuizTemplateId, Variant[]>();
-export function pascalVariants(id: QuizTemplateId): readonly Variant[] {
+const pools = new Map<PascalId, Variant[]>();
+export function pascalVariants(id: PascalId): readonly Variant[] {
   if (!pools.has(id)) pools.set(id, buildPool(id));
   return pools.get(id)!;
-}
-
-export interface SelectedTemplate { id: QuizTemplateId; timeLimit: number }
-export function selectedTemplates(questions: Question[]): SelectedTemplate[] {
-  const selected = new Map<QuizTemplateId, SelectedTemplate>();
-  for (const q of questions) {
-    if (q.quizTemplate && !selected.has(q.quizTemplate)) selected.set(q.quizTemplate, { id: q.quizTemplate, timeLimit: q.timeLimit });
-  }
-  return [...selected.values()];
-}
-
-/** Each persisted slot is a playable example and contributes one timer to the target. */
-export function planQuiz(fixed: Question[], templates: SelectedTemplate[], targetRounds: number): Question[] {
-  if (!templates.length) return fixed;
-  const count = Math.max(templates.length, targetRounds - fixed.length);
-  const slots = Array.from({ length: count }, (_, index) => {
-    const template = templates[index % templates.length];
-    const occurrence = Math.floor(index / templates.length);
-    const pool = pascalVariants(template.id);
-    return { ...pool[occurrence % pool.length], id: `quiz:${template.id}:${occurrence + 1}`,
-      quizTemplate: template.id, timeLimit: template.timeLimit };
-  });
-  return [...fixed, ...slots];
-}
-
-/** Draw without replacement within each family's finite pool. The room stores the results. */
-export function drawQuizQuestions(questions: Question[], salt: string): Question[] {
-  const decks = new Map<QuizTemplateId, Variant[]>();
-  const draws = new Map<QuizTemplateId, number>();
-  return questions.map(q => {
-    const id = q.quizTemplate;
-    if (!id) return q;
-    let deck = decks.get(id);
-    const drawn = draws.get(id) || 0;
-    if (!deck?.length) {
-      deck = deterministicShuffle([...pascalVariants(id)], `${salt}:${id}:${drawn}`);
-      decks.set(id, deck);
-    }
-    draws.set(id, drawn + 1);
-    return { ...deck.pop()!, id: q.id, quizTemplate: id, timeLimit: q.timeLimit };
-  });
 }

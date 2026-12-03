@@ -73,7 +73,7 @@ export async function recordSessionReporting(
       ...new Set(state.pendingAttempts.map((a) => a.questionVersion)),
     ];
     const questions = versions.map((version) => {
-      const question = frozenQuestions.get(version);
+      const question = state.pendingQuizQuestions?.[version] ?? frozenQuestions.get(version);
       if (!question)
         throw new Error("Recorded question is missing from the frozen fight");
       return { version, question };

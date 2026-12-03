@@ -26,13 +26,15 @@ export function recordAttempt(
     )
   )
     return;
+  const version = questionKey(question);
+  if (state.quizDraw?.active) (state.pendingQuizQuestions ??= {})[version] = question;
   attempts.push({
     round: state.round,
     studentId: player.studentId,
     guildId: player.questGuildId || null,
     job: player.characterClass,
     questionId: question.id,
-    questionVersion: questionKey(question),
+    questionVersion: version,
     outcome: !submitted
       ? "unanswered"
       : player.lastAnswerCorrect

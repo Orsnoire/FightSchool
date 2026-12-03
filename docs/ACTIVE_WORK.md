@@ -1,6 +1,8 @@
 # Complex factoring and fresh quiz rounds — December 3, 2026
 
-Branch `feature/complex-factoring-rounds`, based on `11f480e`. Register new factoring skills in the teacher quiz catalog and draw a fresh example for each new template round, including repeated visits to a slot. Verify grading, reconnect, earlier quizzes and non-repetition. Current state is scoped for implementation.
+[Draft PR #101](https://github.com/Orsnoire/FightSchool/pull/101) on `feature/complex-factoring-rounds` adds seven factoring skills, optional CSV skill identifiers and per-round draws for template fights. A saved room retains its current question. Reporting retains the question students answered when writes need another attempt. Rooms created before the change finish with their existing questions.
+
+Local checks passed for all 456 application tests, 13 deployment checks, TypeScript and both builds. An independent symbolic expansion check covered the keys for all 576 factoring prompts. The 28-question classroom CSV passed the fight importer and server schema. See the PR for desktop/mobile results and hosted checks. Next action is draft review. The feature has not been merged or deployed.
 
 # Pascal skills in the Math templates catalog — November 24, 2026
 

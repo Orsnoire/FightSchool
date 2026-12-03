@@ -1,5 +1,5 @@
 import { MATH_CATALOG } from "../../shared/math/templates/catalog";
-import { QUIZ_TEMPLATE_IDS } from "../../shared/math/templates/pascal";
+import { QUIZ_TEMPLATE_IDS } from "../../shared/math/templates/quiz";
 import { z } from "zod";
 import { approveMathPresetSchema, exponentRuleSchema, mathPreviewRequestSchema, saveMathPresetSchema } from "../../shared/contracts/math-templates";
 import { canonicalPreset, MathAuthoringError, mathHash, previewMathTemplate } from "../../shared/math/templates/exponents";

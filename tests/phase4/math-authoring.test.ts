@@ -19,7 +19,7 @@ test("math authoring persists isolated versioned work through the real Worker an
       await f.api(`${base}/catalog`, "GET", f.student.cookie, undefined, 401);
       const catalog = (await f.api(`${base}/catalog`, "GET", f.teacher.cookie)).data;
       assert.deepEqual(catalog.map((item: { rule: string }) => item.rule),
-        ["product", "quotient", "power", "pascal-row-v1", "binomial-coefficient-v1", "scaled-binomial-v1"]);
+        ["product", "quotient", "power", "pascal-row-v1", "binomial-coefficient-v1", "scaled-binomial-v1", "factor-review-v1", "factor-conjugates-v1", "factor-radicals-v1", "factor-gcf-complex-v1", "factor-quartic-v1", "factor-domain-v1", "factor-verify-v1"]);
       assert.deepEqual((await f.api(`${base}?rule=scaled-binomial-v1`, "GET", f.teacher.cookie)).data, { items: [], nextOffset: null });
       const input = { preset, seed: 7, count: 5 };
       const preview = (await f.api(`${base}/preview`, "POST", f.teacher.cookie, input)).data;

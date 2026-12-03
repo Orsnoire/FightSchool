@@ -1,3 +1,4 @@
+import { currentQuestion } from "./current-question";
 import { publicSnapshot } from "./public-snapshot";
 import { answersRevealed } from "../../shared/combat/answer-feedback";
 import { deterministicShuffle } from "./random";
@@ -11,7 +12,7 @@ export function publicResults(room: StoredRoom) {
   }));
 }
 export function snapshotMessage(room: StoredRoom, role = "student", projectedState = publicSnapshot(room.snapshot, room.fight), now = Date.now()) {
-  const question = room.fight.questions[room.snapshot.currentQuestionIndex];
+  const question = currentQuestion(room.snapshot, room.fight);
   const safe = { id:question.id,type:question.type,question:question.question,options:question.options,timeLimit:question.timeLimit,
     ...(answersRevealed(room.snapshot.currentPhase) ? {correctAnswer: question.correctAnswer} : {}),
   };

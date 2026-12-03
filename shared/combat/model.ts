@@ -163,6 +163,8 @@ export interface CombatSnapshot {
   encounterXpFraction?: number;
   goblinAttackCursor?: number;
   healerAttackCounts?: Record<string,number>;
+  quizDraw?: import("../math/templates/quiz").QuizDrawState;
+  pendingQuizQuestions?: Record<string, import("../schema").Question>;
   questionOrder?: number[];
   questionCursor?: number;
   enemyDisplayMode: "simultaneous" | "consecutive";

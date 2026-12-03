@@ -1,3 +1,5 @@
+import { drawQuizRound } from "../../shared/math/templates/quiz";
+import { currentQuestion } from "./current-question";
 import { QUESTION_LEAD_IN_MS, ACTION_WINDOW_MS, ABILITY_WINDOW_MS } from "../../shared/combat/round-timing";
 /** Clones the caller snapshot once, then orchestrates deterministic rules in the existing order.
  * The caller owns timers, durable checkpoints and publication. */
@@ -46,7 +48,7 @@ export function advancePhase(
     for (const p of Object.values(s.players))
       if (!p.isDead) {
         if (!p.hasAnswered) {
-          recordAttempt(s, p, fight.questions[s.currentQuestionIndex], false);
+          recordAttempt(s, p, currentQuestion(s, fight), false);
           p.hasAnswered = true;
           p.lastAnswerCorrect = false;
           p.currentAnswer = "";
@@ -130,7 +132,7 @@ export function advancePhase(
         p.buffs.immunity = { rounds: 1, amount: 0 };
       if (p.lastAnswerCorrect) {
         p.totals.questionsCorrect++;
-        p.correctQuestionKeys = [...new Set([...(p.correctQuestionKeys || []), masteryQuestionKey(fight.questions[s.currentQuestionIndex])])];
+        p.correctQuestionKeys = [...new Set([...(p.correctQuestionKeys || []), masteryQuestionKey(currentQuestion(s, fight))])];
         p.consecutiveCorrectAnswers = (p.consecutiveCorrectAnswers || 0) + 1;
         const a = p.questionAction;
         // Departure can cancel a saved ally-targeted action before resolution.
@@ -324,6 +326,7 @@ export function advancePhase(
       }
       s.currentQuestionIndex=s.questionOrder[s.questionCursor];
     }else s.currentQuestionIndex=(s.currentQuestionIndex+1)%fight.questions.length;
+    if (s.quizDraw) drawQuizRound(s.quizDraw, fight.questions[s.currentQuestionIndex]);
     s.currentPhase = waveChanged ? "wave_break" : "question";
     s.questionStartTime = now + QUESTION_LEAD_IN_MS;
     s.phaseDeadline =

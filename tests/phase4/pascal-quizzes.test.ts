@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PASCAL_TEMPLATES, drawQuizQuestions, pascalVariants, planQuiz, selectedTemplates } from "../../shared/math/templates/pascal";
+import { PASCAL_TEMPLATES, pascalVariants } from "../../shared/math/templates/pascal";
+import { drawQuizRound, planQuiz, selectedTemplates, type QuizDrawState } from "../../shared/math/templates/quiz";
 import { estimatedQuizSeconds } from "../../shared/combat/round-timing";
 import { allocateQuizHP, performance, referenceRotationDamage } from "../../shared/combat/encounters";
 import { createCombatRoom } from "../../worker/combat/room-state";
@@ -47,6 +48,10 @@ test("rounds, selected skills, timers and fixed questions survive save/edit, dra
   assert.equal(new Set(deck.map(q => q.id)).size, 10);
   assert.equal(estimatedQuizSeconds(deck), 30 + 3 * (30 + 45 + 60) + 10 * (3 + 4 + 20 + 20 + 30));
   const longDeck = planQuiz([], [specs[0]], 60);
+  const drawQuizQuestions = (slots: typeof longDeck, salt: string) => {
+    const deck: QuizDrawState = { salt, families: {} };
+    return slots.map(q => drawQuizRound(deck, q));
+  };
   const drawn = drawQuizQuestions(longDeck, "A");
   assert.deepEqual(drawn, drawQuizQuestions(longDeck, "A"));
   assert.notDeepEqual(drawn, drawQuizQuestions(longDeck, "B"));
@@ -58,7 +63,7 @@ test("rooms freeze quiz variants, conceal keys and record the exact attempt whil
   const room = createCombatRoom(source, "pascal");
   const saved = structuredClone(room.fight.questions);
   room.snapshot = startQuestion(addStudent(room.snapshot, student()));
-  const q = room.fight.questions[0];
+  const q = room.snapshot.quizDraw!.active!;
   const who = Object.keys(room.snapshot.players)[0];
   assert.equal(masteryQuestionKey(q), masteryQuestionKey(source.questions[0]));
   assert.equal(snapshotMessage(room).question?.correctAnswer, undefined);
