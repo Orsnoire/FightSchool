@@ -1,3 +1,7 @@
+# Canvas assignment launches — in progress
+
+Scope: Canvas account linking, guild and fight selection, game launch, and victory grade delivery. Implementation and deployment pending.
+
 # Complex factoring and fresh quiz rounds — December 3, 2026
 
 [PR #101](https://github.com/Orsnoire/FightSchool/pull/101) was reviewed, merged and deployed at `573b48a3903d861c8cd6004c39489f1af5e8d0c6`. Open Questions → Math templates and search for “complex factors” to find the seven quiz skills. The classroom CSV imports 28 skill slots. New template fights draw through each skill's examples without replacement. Reconnecting restores the current round.
