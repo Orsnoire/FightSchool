@@ -1,3 +1,4 @@
+import {canvasQuest,bindCanvasRoom} from "@/lib/canvasQuest";
 import { GuildSessionList } from "@/features/lobby/GuildSessionList";
 import { StaminaBar } from "@/components/StaminaBar";
 import { apiRequest } from "@/lib/queryClient";
@@ -30,6 +31,8 @@ export default function GuildFights() {
   const [, params] = useRoute("/student/guilds/:guildId/fights");
   const [, navigate] = useLocation();
   const guildId = params?.guildId;
+  const quest=canvasQuest();
+  const assigned=new URLSearchParams(window.location.search).has('canvas') && quest?.guild===guildId ? quest : null;
   const { toast } = useToast();
   const studentId = localStorage.getItem("studentId");
   const [hostingFightId, setHostingFightId] = useState<string | null>(null);
@@ -53,10 +56,12 @@ export default function GuildFights() {
     crossClassSelections(student).slice(0, 2 + resolveAAEffects(student.aaRanks, tier).extraSlots).filter((id): id is string => !!id),
   ));
 
-  const { data: fights = [], isLoading: fightsLoading } = useQuery<Fight[]>({
+  const { data: allFights = [], isLoading: fightsLoading } = useQuery<Fight[]>({
     queryKey: [`/api/guilds/${guildId}/fights`],
     enabled: !!guildId,
   });
+
+  const fights=assigned?allFights.filter(f=>f.id===assigned.fight):allFights;
 
   const hostSoloMode = async (fightId: string, warned = false) => {
     if (!loadoutReady) return;
@@ -79,6 +84,7 @@ export default function GuildFights() {
     try {
       const response=await apiRequest('POST', `/api/fights/${fightId}/solo-sessions`, {guildId});
       const room=await response.json();
+      if(assigned)await bindCanvasRoom(room.sessionId);
       localStorage.setItem('sessionId',room.sessionId);
       navigate('/student/combat');
     } catch(error) { setHostingFightId(null); toast({title:'Unable to start solo fight',description:error instanceof Error?error.message:'Try again',variant:'destructive'}); }
@@ -121,7 +127,7 @@ export default function GuildFights() {
           </Link>
           <div>
             <h1 className="text-2xl font-serif font-bold text-primary" data-testid="text-page-title">
-              Fight Library
+              {assigned ? "Assignment fight" : "Fight Library"}
             </h1>
             <p className="text-sm text-muted-foreground">{guild.name}</p>
           </div>
@@ -131,7 +137,8 @@ export default function GuildFights() {
       <main className="container mx-auto px-4 py-6 flex-1">
         <div className="mb-4 rounded-lg border bg-card p-3"><StaminaBar studentId={studentId} /></div>
         {(studentError || levelsError) && <p role="alert" className="mb-4 text-sm">Unable to check your loadout for solo play. <Button variant="outline" onClick={() => { refetchStudent(); refetchLevels(); }}>Retry loadout check</Button></p>}
-        <GuildSessionList guildId={guildId!} />
+        {assigned && <Link href="/student/lobby">Return to Lobby</Link>}
+        <GuildSessionList guildId={guildId!} assignedFight={assigned?.fight} />
         <p className="mb-4 text-sm">Playing with a partner or group? <Link href="/student" className="underline">Join a teacher-hosted fight with its session code</Link>.</p>
         <Dialog open={!!soloWarningFightId} onOpenChange={open => { if (!open) setSoloWarningFightId(null); }}>
           <DialogContent>

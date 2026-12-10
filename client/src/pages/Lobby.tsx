@@ -1,3 +1,4 @@
+import {canvasQuest} from "@/lib/canvasQuest";
 import { StaminaBar } from "@/components/StaminaBar";
 import { CampaignBetaLink } from '@/features/campaign/BetaNotice';
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,7 @@ export default function Lobby() {
     return <div className="min-h-screen bg-gradient-to-br from-purple-900 via-gray-900 to-black flex items-center justify-center">Loading...</div>;
   }
 
+  const assignment=canvasQuest();
   const readyStudent = student as LobbyStudent;
   const { previewStats, previewPlayer } = createLobbyPreview(readyStudent, jobLevels, equippedItems);
   const showAbilityValues = !loadoutFetching && !loadoutError && !equipmentFetching && !equipmentError && jobLevels.length > 0;
@@ -92,6 +94,7 @@ export default function Lobby() {
           </h1>
           <div className="flex flex-wrap gap-2">
             <Link href="/student/advancement"><Button variant="outline" data-testid="button-advancement">Advancement</Button></Link>
+            {assignment && <Link href={`/student/guilds/${assignment.guild}/fights?canvas=1`}><Button>Return to assigned fight</Button></Link>}
             <CampaignBetaLink />
             <Link href="/student/guilds">
               <Button variant="outline" data-testid="button-my-guilds">

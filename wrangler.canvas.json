@@ -1,0 +1,12 @@
+{
+  "name":"questacademy-canvas",
+  "main":"worker/lti/index.ts",
+  "compatibility_date":"2026-09-21",
+  "workers_dev":false,
+  "preview_urls":false,
+  "routes":[{"pattern":"canvas-quest.bookwyrminteractive.studio","custom_domain":true}],
+  "services":[{"binding":"GAME","service":"questacademy-staging"}],
+  "assets":{"directory":"./dist/public","binding":"ASSETS","not_found_handling":"single-page-application","run_worker_first":["/api/*","/ws","/objects/*"]},
+  "vars":{"PUBLIC_ORIGIN":"https://canvas-quest.bookwyrminteractive.studio","SESSION_COOKIE_NAME":"qa_staging_session","SESSION_TTL_SECONDS":"28800"},
+  "triggers":{"crons":["* * * * *"]}
+}

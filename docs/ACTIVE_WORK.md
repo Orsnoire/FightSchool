@@ -1,3 +1,7 @@
+# Canvas assignment integration — December 10, 2026
+
+[Draft PR #102](https://github.com/Orsnoire/FightSchool/pull/102) adds the dedicated Canvas test tool. Signed live instructor and student launches returned their respective login forms; replayed launches were rejected. All 456 application tests, the two LTI protocol tests, type checking, both builds, and isolated teacher selection, student onboarding, group-room binding, victory passback and duplicate delivery checks passed. The live integration is ready for a Uintah Canvas classroom test. A real gradebook receipt is pending. See [Canvas setup](CANVAS_QUEST.md).
+
 # Complex factoring and fresh quiz rounds — December 3, 2026
 
 [PR #101](https://github.com/Orsnoire/FightSchool/pull/101) was reviewed, merged and deployed at `573b48a3903d861c8cd6004c39489f1af5e8d0c6`. Open Questions → Math templates and search for “complex factors” to find the seven quiz skills. The classroom CSV imports 28 skill slots. New template fights draw through each skill's examples without replacement. Reconnecting restores the current round.
