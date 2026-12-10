@@ -1,6 +1,6 @@
-# Canvas assignment launches — in progress
+# Canvas assignment integration — December 10, 2026
 
-Scope: Canvas account linking, guild and fight selection, game launch, and victory grade delivery. Implementation and deployment pending.
+[Draft PR #102](https://github.com/Orsnoire/FightSchool/pull/102) adds the dedicated Canvas test tool. Signed live instructor and student launches returned their respective login forms; replayed launches were rejected. All 456 application tests, the two LTI protocol tests, type checking, both builds, and isolated teacher selection, student onboarding, group-room binding, victory passback and duplicate delivery checks passed. The live integration is ready for a Uintah Canvas classroom test. A real gradebook receipt is pending. See [Canvas setup](CANVAS_QUEST.md).
 
 # Complex factoring and fresh quiz rounds — December 3, 2026
 

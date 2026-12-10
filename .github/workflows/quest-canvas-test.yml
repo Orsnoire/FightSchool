@@ -21,7 +21,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check && node --import tsx --test tests/lti/*.test.ts && npm run build:client
+      - run: npm run check && node --import tsx --test tests/lti/*.test.* && npm run build:client
       - name: Install the separate Canvas schema
         run: node scripts/install-canvas-schema.mjs
         env:
