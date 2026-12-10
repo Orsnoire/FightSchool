@@ -1,0 +1,48 @@
+name: Publish Quest Academy Canvas test tool
+on:
+  push:
+    branches: [release/canvas-quest-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quest-canvas-test
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/release/canvas-quest-test'
+    runs-on: ubuntu-24.04
+    environment: cloudflare-staging
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check && node --import tsx --test tests/lti/*.test.ts && npm run build:client
+      - name: Install the separate Canvas schema
+        run: node scripts/install-canvas-schema.mjs
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Prepare game account access
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+        run: |
+          node --input-type=module <<'JS'
+          import {writeFileSync} from 'node:fs';
+          const {DATABASE_URL,SESSION_SECRET,RUNNER_TEMP}=process.env;
+          if(!DATABASE_URL||!SESSION_SECRET)throw new Error('Game account access unavailable');
+          writeFileSync(RUNNER_TEMP+'/quest-canvas-bindings.json',JSON.stringify({DATABASE_URL,SESSION_SECRET}),{mode:0o600});
+          JS
+      - name: Publish Canvas adapter and game interface
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.canvas.json --secrets-file ${{ runner.temp }}/quest-canvas-bindings.json
+      - name: Remove temporary bindings
+        if: always()
+        run: rm -f "$RUNNER_TEMP/quest-canvas-bindings.json"

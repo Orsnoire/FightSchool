@@ -1,3 +1,4 @@
+import {bindCanvasRoom} from "@/lib/canvasQuest";
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from 'wouter';
@@ -8,17 +9,19 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-export function GuildSessionList({ guildId }: { guildId: string }) {
+export function GuildSessionList({ guildId, assignedFight }: { guildId: string; assignedFight?: string }) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [joining, setJoining] = useState<string | null>(null);
   const sessions = useQuery<ActiveGuildSession[]>({
     queryKey: [`/api/guilds/${guildId}/active-sessions`], enabled: !!guildId, refetchInterval: 5000,
   });
+  const matches=sessions.data?.filter(s=>!assignedFight||s.fightId===assignedFight);
   const join = async (sessionId: string) => {
     setJoining(sessionId);
     try {
       await apiRequest('GET', `/api/sessions/${sessionId}`);
+      if(assignedFight)await bindCanvasRoom(sessionId);
       localStorage.setItem('sessionId', sessionId);
       navigate('/student/combat');
     } catch (error) {
@@ -37,8 +40,8 @@ export function GuildSessionList({ guildId }: { guildId: string }) {
     <CardContent>
       {sessions.isPending ? <p role="status">Loading battles…</p> : sessions.isError ?
         <p role="alert">Could not load current battles. <Button variant="outline" onClick={() => void sessions.refetch()}>Retry battles</Button></p> :
-        sessions.data?.length ? <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {sessions.data.map(session => <li key={session.sessionId} className="rounded-lg border p-4 space-y-3" data-testid={`session-card-${session.sessionId}`}>
+        matches?.length ? <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {matches.map(session => <li key={session.sessionId} className="rounded-lg border p-4 space-y-3" data-testid={`session-card-${session.sessionId}`}>
             <div><h3 className="font-semibold break-words">{session.title}</h3>
               <p className="text-sm text-muted-foreground">{session.soloMode ? `Started by ${session.isHost ? 'you' : session.hostNickname || 'a guildmate'}` : 'Teacher hosted'}</p>
             </div>

@@ -1,3 +1,4 @@
+import {CanvasVictoryCredit} from "@/components/CanvasVictoryCredit";
 import { ConsumableBag } from '@/components/ConsumableBag';
 import { PASSIVE_ABILITIES } from '@shared/combat/abilities';
 import { CombatCountdown } from "@/components/CombatCountdown";
@@ -312,6 +313,7 @@ export default function Combat() {
             {state.victory ? "Victory!" : "Fight ended"}
           </h2>
           <p>{state.endReason}</p>
+          {state.victory && sessionId && <CanvasVictoryCredit room={sessionId} />}
           {result ? (
             <>
               <p>
